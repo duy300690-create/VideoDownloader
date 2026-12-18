@@ -60,14 +60,21 @@ function formatBytes(bytes) {
 
 function translateState(state) {
     switch (state) {
-        case "Queued": return "Đang chờ...";
+        case "Queued": return "Đang chờ lượt...";
         case "PreparingTools": return "Đang tải công cụ yt-dlp / FFmpeg...";
         case "Downloading": return "Đang tải video...";
-        case "Processing": return "Đang ghép video & âm thanh (FFmpeg)...";
+        case "Processing": return "Đang ghép video & âm thanh (.mp4)...";
         case "Completed": return "Hoàn tất";
+        case "Cancelled": return "Đã hủy";
         case "Failed": return "Thất bại";
         default: return state;
     }
+}
+
+function getPlatformBadgeClass(platform) {
+    if (platform === "YouTube") return "badge yt";
+    if (platform === "TikTok") return "badge tt";
+    return "badge";
 }
 
 async function checkToolsStatus() {
@@ -138,7 +145,7 @@ analyzeForm.addEventListener("submit", async (e) => {
         previewThumb.src = data.thumbnail || "";
         previewThumb.style.display = data.thumbnail ? "block" : "none";
         previewPlatform.textContent = data.platform;
-        previewPlatform.className = `badge ${data.platform === "YouTube" ? "yt" : "tt"}`;
+        previewPlatform.className = getPlatformBadgeClass(data.platform);
         previewDuration.textContent = data.durationSeconds ? `Thời lượng: ${formatDuration(data.durationSeconds)}` : "";
         previewTitle.textContent = data.title;
         previewUploader.textContent = `Kênh / Tác giả: ${data.uploader}`;
@@ -164,7 +171,7 @@ analyzeForm.addEventListener("submit", async (e) => {
 async function startDownload(url, qualityId) {
     clearError();
     if (!url) {
-        showError("Vui lòng nhập đường dẫn YouTube hoặc TikTok.");
+        showError("Vui lòng nhập đường dẫn video cần tải.");
         return;
     }
 
@@ -195,6 +202,20 @@ quickDownloadBtn.addEventListener("click", () => {
     startDownload(url, "best");
 });
 
+async function cancelJob(jobId) {
+    clearError();
+    try {
+        const res = await fetch(`/api/downloads/${encodeURIComponent(jobId)}/cancel`, { method: "POST" });
+        if (!res.ok && res.status !== 409) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.error || "Không thể hủy tác vụ.");
+        }
+        await refreshJobs();
+    } catch (err) {
+        showError(err.message);
+    }
+}
+
 async function deleteJob(jobId) {
     await fetch(`/api/downloads/${encodeURIComponent(jobId)}`, { method: "DELETE" });
     await refreshJobs();
@@ -215,14 +236,14 @@ async function refreshJobs() {
         jobsCount.textContent = `${jobs.length} tác vụ`;
 
         if (jobs.length === 0) {
-            jobsList.innerHTML = `<p class="empty-state">Chưa có video nào được tải. Dán link YouTube hoặc TikTok ở trên để bắt đầu.</p>`;
+            jobsList.innerHTML = `<p class="empty-state">Chưa có video nào được tải. Dán đường dẫn video từ bất kỳ website nào ở trên để bắt đầu.</p>`;
             return;
         }
 
         let hasActive = false;
 
         jobsList.innerHTML = jobs.map(job => {
-            const isActive = !["Completed", "Failed"].includes(job.state);
+            const isActive = !["Completed", "Failed", "Cancelled"].includes(job.state);
             if (isActive) hasActive = true;
 
             const statusParts = [
@@ -238,6 +259,10 @@ async function refreshJobs() {
                 ? `<a class="btn btn-accent btn-sm" href="/api/downloads/${encodeURIComponent(job.jobId)}/file" download>Lưu về máy</a>`
                 : "";
 
+            const cancelButton = isActive
+                ? `<button class="btn btn-warn btn-sm" type="button" onclick="cancelJob('${escapeHtml(job.jobId)}')">Hủy</button>`
+                : "";
+
             const errorHtml = job.error
                 ? `<div class="alert-error" style="margin-top:4px;">${escapeHtml(job.error)}</div>`
                 : "";
@@ -251,6 +276,7 @@ async function refreshJobs() {
                         </div>
                         <div class="job-actions">
                             ${downloadButton}
+                            ${cancelButton}
                             <button class="btn btn-danger btn-sm" type="button" onclick="deleteJob('${escapeHtml(job.jobId)}')">Xóa</button>
                         </div>
                     </div>

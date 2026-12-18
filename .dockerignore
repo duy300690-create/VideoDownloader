@@ -1,0 +1,12 @@
+bin/
+obj/
+publish/
+.git/
+.vs/
+.projects/
+tests/
+src/VideoDownloader.Web/tools/
+src/VideoDownloader.Web/downloads/
+*.user
+*.suo
+*cookies*.txt

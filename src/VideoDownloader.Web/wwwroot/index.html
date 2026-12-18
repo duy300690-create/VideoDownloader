@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VideoDownloader — YouTube & TikTok HD/4K</title>
+    <title>VideoDownloader — Tải Video Mọi Website (.MP4 Chất Lượng Gốc)</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
     <div class="app-shell">
         <header class="hero">
             <div class="badge-row">
-                <span class="badge yt">YouTube 4K / Full HD</span>
-                <span class="badge tt">TikTok HD Không Logo</span>
-                <span class="badge audio">MP3 320kbps</span>
+                <span class="badge">Mọi Website &amp; Nền Tảng</span>
+                <span class="badge tt">Phim / Video Dài 1–2h</span>
+                <span class="badge audio">MP4 Chất Lượng Gốc</span>
             </div>
             <h1>VideoDownloader</h1>
-            <p class="subtitle">Tải video chất lượng cao từ YouTube &amp; TikTok nhanh chóng bằng .NET 10 + yt-dlp + FFmpeg.</p>
+            <p class="subtitle">Dán link video từ bất kỳ website nào để tải về máy dạng .mp4 chất lượng cao nhất, xem offline không lo reload.</p>
         </header>
 
         <section id="toolsBanner" class="tools-banner hidden">
@@ -31,13 +31,13 @@
                 <input
                     id="urlInput"
                     type="url"
-                    placeholder="Dán link YouTube hoặc TikTok vào đây (https://youtube.com/... hoặc https://tiktok.com/...)"
+                    placeholder="Dán link video từ bất kỳ website nào (YouTube, Facebook, TikTok, Vimeo, trang phim, link .m3u8/.mp4...)"
                     required
                     autocomplete="off"
                 />
                 <div class="form-actions">
                     <button id="analyzeBtn" class="btn btn-primary" type="submit">Phân tích video</button>
-                    <button id="quickDownloadBtn" class="btn btn-accent" type="button">Tải nhanh bản nét nhất</button>
+                    <button id="quickDownloadBtn" class="btn btn-accent" type="button">Tải nhanh MP4 nét nhất</button>
                 </div>
             </form>
 
@@ -68,7 +68,7 @@
                 <span class="muted" id="jobsCount">0 tệp</span>
             </div>
             <div id="jobsList" class="jobs-list">
-                <p class="empty-state">Chưa có video nào được tải. Dán link YouTube hoặc TikTok ở trên để bắt đầu.</p>
+                <p class="empty-state">Chưa có video nào được tải. Dán đường dẫn video từ bất kỳ website nào ở trên để bắt đầu.</p>
             </div>
         </section>
     </div>

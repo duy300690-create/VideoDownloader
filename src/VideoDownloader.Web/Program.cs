@@ -1,15 +1,21 @@
 using VideoDownloader.Web.Models;
+using VideoDownloader.Web.Options;
 using VideoDownloader.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.Configure<DownloadOptions>(builder.Configuration.GetSection(DownloadOptions.SectionName));
 builder.Services.AddSingleton<ToolManagerService>();
 builder.Services.AddSingleton<VideoDownloadService>();
+builder.Services.AddHostedService<DownloadCleanupBackgroundService>();
 
 var app = builder.Build();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+app.MapGet("/health", () =>
+    Results.Ok(new { status = "ok", timestampUtc = DateTimeOffset.UtcNow }));
 
 app.MapGet("/api/tools/status", (ToolManagerService toolManager) =>
     Results.Ok(toolManager.GetStatus()));
@@ -66,11 +72,24 @@ app.MapGet("/api/downloads/{jobId}", (string jobId, VideoDownloadService service
     return job is null ? Results.NotFound(new { error = "Không tìm thấy tác vụ tải." }) : Results.Ok(job);
 });
 
+app.MapPost("/api/downloads/{jobId}/cancel", (string jobId, VideoDownloadService service) =>
+{
+    var (result, job) = service.CancelJob(jobId);
+    return result switch
+    {
+        CancelJobResult.NotFound => Results.NotFound(new { error = "Không tìm thấy tác vụ tải." }),
+        CancelJobResult.AlreadyFinished => Results.Conflict(new { error = "Tác vụ đã kết thúc, không thể hủy." }),
+        _ => Results.Ok(job)
+    };
+});
+
 app.MapGet("/api/downloads/{jobId}/file", (string jobId, VideoDownloadService service) =>
 {
     var file = service.GetDownloadFile(jobId);
     if (file is null)
+    {
         return Results.NotFound(new { error = "Tệp chưa sẵn sàng hoặc đã bị xóa." });
+    }
 
     var ext = Path.GetExtension(file.Value.FileName).ToLowerInvariant();
     var contentType = ext switch

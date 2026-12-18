@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/VideoDownloader.Web/VideoDownloader.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VideoDownloader.Tests/VideoDownloader.Tests.csproj" />
+  </Folder>
 </Solution>
