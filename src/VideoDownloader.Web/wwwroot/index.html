@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VideoDownloader — YouTube & TikTok HD/4K</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+    <div class="app-shell">
+        <header class="hero">
+            <div class="badge-row">
+                <span class="badge yt">YouTube 4K / Full HD</span>
+                <span class="badge tt">TikTok HD Không Logo</span>
+                <span class="badge audio">MP3 320kbps</span>
+            </div>
+            <h1>VideoDownloader</h1>
+            <p class="subtitle">Tải video chất lượng cao từ YouTube &amp; TikTok nhanh chóng bằng .NET 10 + yt-dlp + FFmpeg.</p>
+        </header>
+
+        <section id="toolsBanner" class="tools-banner hidden">
+            <div class="tools-info">
+                <span class="status-dot" id="toolsDot"></span>
+                <span id="toolsMessage">Đang kiểm tra yt-dlp và FFmpeg...</span>
+            </div>
+            <button id="installToolsBtn" class="btn btn-secondary btn-sm hidden" type="button">Cài đặt tự động</button>
+        </section>
+
+        <main class="card">
+            <form id="analyzeForm" class="url-form">
+                <input
+                    id="urlInput"
+                    type="url"
+                    placeholder="Dán link YouTube hoặc TikTok vào đây (https://youtube.com/... hoặc https://tiktok.com/...)"
+                    required
+                    autocomplete="off"
+                />
+                <div class="form-actions">
+                    <button id="analyzeBtn" class="btn btn-primary" type="submit">Phân tích video</button>
+                    <button id="quickDownloadBtn" class="btn btn-accent" type="button">Tải nhanh bản nét nhất</button>
+                </div>
+            </form>
+
+            <div id="errorBox" class="alert-error hidden"></div>
+
+            <section id="previewCard" class="preview-card hidden">
+                <img id="previewThumb" class="preview-thumb" alt="Thumbnail" />
+                <div class="preview-body">
+                    <div class="preview-meta">
+                        <span id="previewPlatform" class="badge"></span>
+                        <span id="previewDuration" class="muted"></span>
+                    </div>
+                    <h2 id="previewTitle"></h2>
+                    <p id="previewUploader" class="muted"></p>
+
+                    <div class="quality-row">
+                        <label for="qualitySelect">Chọn chất lượng:</label>
+                        <select id="qualitySelect"></select>
+                        <button id="startDownloadBtn" class="btn btn-accent" type="button">Tải xuống</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <section class="card jobs-section">
+            <div class="section-header">
+                <h2>Danh sách tải xuống</h2>
+                <span class="muted" id="jobsCount">0 tệp</span>
+            </div>
+            <div id="jobsList" class="jobs-list">
+                <p class="empty-state">Chưa có video nào được tải. Dán link YouTube hoặc TikTok ở trên để bắt đầu.</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
